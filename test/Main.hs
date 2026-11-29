@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE KindSignatures #-}
@@ -67,6 +68,7 @@ instance Arbitrary1 SmallArray where
 instance Arbitrary a => Arbitrary (SmallArray a) where
   arbitrary = fmap smallArrayFromList QC.arbitrary
 
+#if !MIN_VERSION_QuickCheck(2,17,0)
 instance Arbitrary ByteArray where
   arbitrary = do
     xs <- QC.arbitrary :: Gen [Word8]
@@ -75,6 +77,7 @@ instance Arbitrary ByteArray where
       iforM_ xs $ \ix x -> do
         writeByteArray a ix x
       unsafeFreezeByteArray a
+#endif
 
 instance (Arbitrary a, Prim a) => Arbitrary (PrimArray a) where
   arbitrary = do
